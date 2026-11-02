@@ -1537,6 +1537,10 @@ main {
 }
 
 @media (max-width: 700px) {
+  .admin-button-primary + .admin-button-primary {
+    margin-left: 0;
+  }
+
   .admin-form.sales-form .form-row,
   .admin-form.payment-form .form-row {
     grid-template-columns: minmax(0, 1fr);
