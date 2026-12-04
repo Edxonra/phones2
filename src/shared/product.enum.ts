@@ -14,7 +14,8 @@ export const COLOR_OPTIONS = [
   'Negro Titanio',
   'Azul Profundo',
   'Gris',
-  'Media Noche'
+  'Media Noche',
+  'Burgundy'
 ] as const
 export type Color = typeof COLOR_OPTIONS[number]
 
