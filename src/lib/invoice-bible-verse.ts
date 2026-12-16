@@ -72,23 +72,27 @@ export async function getRandomNewTestamentVerse(): Promise<InvoiceBibleVerse> {
 export function addBibleVerseFooter(doc: jsPDF, verse: InvoiceBibleVerse) {
   const pageCount = doc.getNumberOfPages()
   const pageHeight = doc.internal.pageSize.getHeight()
-  const footerTop = pageHeight - 27
+  const footerTop = pageHeight - 29
 
   for (let page = 1; page <= pageCount; page += 1) {
     doc.setPage(page)
     doc.setDrawColor(180)
     doc.line(14, footerTop, 196, footerTop)
 
-    doc.setFontSize(7)
+    doc.setFontSize(10)
     const quoteLines = doc.splitTextToSize(`“${verse.text}”`, 182)
     doc.text(quoteLines, 14, footerTop + 4)
 
-    doc.setFontSize(5.5)
+    const referenceY = footerTop + 5 + quoteLines.length * 5
+    doc.setFontSize(9)
+    doc.text(verse.reference, 14, referenceY)
+
+    doc.setFontSize(0.5)
     const licenseCredit = verse.translation_note
       .replace(/ \([^)]*\)/, '')
       .replace('; ', ' · ')
-    const attribution = `${verse.reference} · ${verse.translation_name} · ${licenseCredit}`
-    doc.textWithLink(attribution, 14, footerTop + 5 + quoteLines.length * 3.2, {
+    const attribution = `${verse.translation_name} · ${licenseCredit}`
+    doc.textWithLink(attribution, 14, referenceY + 4.5, {
       url: 'https://creativecommons.org/licenses/by/4.0/',
     })
   }
