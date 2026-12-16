@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useIsAdmin } from '@/src/hooks/useIsAdmin'
 import { Status } from '@/src/shared/sale.enum'
 import { Battery, Color, Storage } from '@/src/shared/product.enum'
+import { addBibleVerseFooter, getRandomNewTestamentVerse, type InvoiceBibleVerse } from '@/src/lib/invoice-bible-verse'
 
 interface IPayment {
   _id?: string
@@ -387,9 +388,16 @@ export default function PaymentsAdminPage() {
   }
 
   const handleGenerateInvoice = async (payment: IPayment) => {
+    setError('')
     try {
       const { jsPDF } = await import('jspdf')
       const logoDataUrl = await loadImageDataUrl('/logo.jpg')
+      let bibleVerse: InvoiceBibleVerse | null = null
+      try {
+        bibleVerse = await getRandomNewTestamentVerse()
+      } catch {
+        setError('La factura se generó, pero no se pudo cargar la cita bíblica.')
+      }
       const sale = payment.sale
       const salePayments = payments
         .filter((item) => item.sale?._id === sale._id)
@@ -447,7 +455,7 @@ export default function PaymentsAdminPage() {
       doc.line(14, y, 120, y)
       y += 6
       salePayments.forEach((item) => {
-        if (y > 280) {
+        if (y > 255) {
           doc.addPage()
           y = 20
         }
@@ -456,6 +464,7 @@ export default function PaymentsAdminPage() {
         y += 6
       })
 
+      if (bibleVerse) addBibleVerseFooter(doc, bibleVerse)
       const fileId = payment._id || sale._id
       doc.save(`factura-pago-${fileId}.pdf`)
     } catch {

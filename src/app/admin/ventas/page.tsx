@@ -8,6 +8,7 @@ import AdminTable, { TableColumn } from '@/src/components/AdminTable'
 import AdminForm, { FormField } from '@/src/components/AdminForm'
 import Alert from '@/src/components/Alert'
 import { Status } from '@/src/shared/sale.enum'
+import { addBibleVerseFooter, getRandomNewTestamentVerse, type InvoiceBibleVerse } from '@/src/lib/invoice-bible-verse'
 
 interface IModel {
   _id: string
@@ -175,10 +176,17 @@ export default function SalesAdminPage() {
   }
 
   const handleGenerateInvoice = async (sale: ISale) => {
+    setInvoiceError(null)
     try {
       const { jsPDF } = await import('jspdf')
       const logoDataUrl = await loadImageDataUrl('/logo.jpg')
       const imageDataUrl = sale.product.model.image ? await loadImageDataUrl(sale.product.model.image) : null
+      let bibleVerse: InvoiceBibleVerse | null = null
+      try {
+        bibleVerse = await getRandomNewTestamentVerse()
+      } catch {
+        setInvoiceError('La factura se generó, pero no se pudo cargar la cita bíblica.')
+      }
       const invoiceNumber = sale._id ? `FAC-${sale._id}` : 'FAC-SIN-ID'
       const productLabel = formatProductLabel(sale.product)
       const paid = paymentsBySale[sale._id || ''] || 0
@@ -230,6 +238,7 @@ export default function SalesAdminPage() {
         doc.addImage(imageDataUrl, 'PNG', 140, 42, 50, 50)
       }
 
+      if (bibleVerse) addBibleVerseFooter(doc, bibleVerse)
       const fileId = sale._id || 'sin-id'
       doc.save(`factura-venta-${fileId}.pdf`)
     } catch {
