@@ -39,6 +39,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 This project needs MongoDB Atlas + Cloudinary env vars in Vercel.
 
+### Bible verses on invoices
+
+The server retrieves verses from `https://bible-api.com` and caches each verse for 24 hours. No invoice or customer information is sent to the service. If it is unavailable, the invoice is generated without the verse and the user is notified.
+
 ### Environment variables
 
 Add these variables in **Vercel → Project Settings → Environment Variables**:
